@@ -1,0 +1,7 @@
+{
+  "name": "LocalEdit",
+  "description": "Edit messages locally",
+  "authors": [{ "name": "you", "id": "0" }],
+  "main": "index.js",
+  "vendetta": { "icon": "ic_edit_24px" }
+}
