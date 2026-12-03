@@ -1,9 +1,9 @@
 (function (exports) {
   const { registerCommand } = vendetta.commands;
-  const { findByProps } = vendetta.metro;
-  const FluxDispatcher = findByProps("dispatch", "subscribe");
-  const MessageStore = findByProps("getMessage", "getMessages");
-  const SelectedChannel = findByProps("getChannelId");
+  const { findByStoreName } = vendetta.metro;
+  const FluxDispatcher = vendetta.metro.common.FluxDispatcher;
+  const MessageStore = findByStoreName("MessageStore");
+  const SelectedChannelStore = findByStoreName("SelectedChannelStore");
   let unregister;
 
   exports.onLoad = () => {
@@ -21,21 +21,21 @@
         { name: "id", displayName: "id", description: "Message ID (empty = last message)",
           displayDescription: "Message ID (empty = last message)", type: 3, required: false },
       ],
-      execute: (args) => {
+      execute: (args, ctx) => {
         try {
           const text = (args.find(a => a.name === "text") || {}).value;
           let id = (args.find(a => a.name === "id") || {}).value;
-          const channel_id = SelectedChannel.getChannelId();
-          if (id) id = String(id).trim();
+          const channel_id = (ctx && ctx.channel && ctx.channel.id) || SelectedChannelStore.getChannelId();
+          id = id ? String(id).replace(/\D/g, "") : "";
           if (!id) {
             const all = MessageStore.getMessages(channel_id);
-            const arr = all.toArray ? all.toArray() : all._array;
-            const last = arr && arr[arr.length - 1];
-            if (!last) return { content: "ما لقيت رسائل بالقناة" };
+            const arr = all.toArray ? all.toArray() : (all._array || []);
+            const last = arr[arr.length - 1];
+            if (!last) return { content: "ما لقيت رسائل بالقناة " + channel_id };
             id = last.id;
           }
           const msg = MessageStore.getMessage(channel_id, id);
-          if (!msg) return { content: "ما لقيت الرسالة، تأكد من الـ ID وإنك في نفس القناة" };
+          if (!msg) return { content: "ما لقيت الرسالة | id=" + id + " | channel=" + channel_id };
           FluxDispatcher.dispatch({
             type: "MESSAGE_UPDATE",
             message: { id, channel_id, content: text },
