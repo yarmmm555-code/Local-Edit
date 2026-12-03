@@ -3,6 +3,6 @@
   "description": "Edit messages locally",
   "authors": [{ "name": "you", "id": "0" }],
   "main": "index.js",
-  "hash": "fe3e7fe9ec1b8b57883200be723afb0eebc94a54141ef7ff3aec8e99f40297b2",
+  "hash": "59f1647d02dc96b13a920f50d2294189162f8fa186fbd374ddc8d86fa3c28901",
   "vendetta": { "icon": "ic_edit_24px" }
 }
