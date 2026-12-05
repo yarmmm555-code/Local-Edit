@@ -6,6 +6,15 @@
   const SelectedChannelStore = findByStoreName("SelectedChannelStore");
   let unregister;
 
+  const toast = (msg, ok) => {
+    try {
+      const icon = vendetta.ui.assets.getAssetIDByName(ok ? "Check" : "ic_close_16px");
+      vendetta.ui.toasts.showToast(msg, icon);
+    } catch (e) {
+      try { vendetta.ui.toasts.showToast(msg); } catch (_) {}
+    }
+  };
+
   exports.onLoad = () => {
     unregister = registerCommand({
       name: "localedit",
@@ -31,18 +40,18 @@
             const all = MessageStore.getMessages(channel_id);
             const arr = all.toArray ? all.toArray() : (all._array || []);
             const last = arr[arr.length - 1];
-            if (!last) return { content: "ما لقيت رسائل بالقناة " + channel_id };
+            if (!last) { toast("ما لقيت رسائل بالقناة", false); return; }
             id = last.id;
           }
           const msg = MessageStore.getMessage(channel_id, id);
-          if (!msg) return { content: "ما لقيت الرسالة | id=" + id + " | channel=" + channel_id };
+          if (!msg) { toast("ما لقيت الرسالة، تأكد من الـ ID", false); return; }
           FluxDispatcher.dispatch({
             type: "MESSAGE_UPDATE",
             message: { id, channel_id, content: text },
           });
-          return { content: "تم التعديل محليًا" };
+          toast("تم التعديل محليًا", true);
         } catch (e) {
-          return { content: "خطأ: " + e.message };
+          toast("خطأ: " + e.message, false);
         }
       },
     });
